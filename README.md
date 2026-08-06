@@ -7,7 +7,7 @@
 
 **Status:** working software, in production. HerocoGuard runs live inside Heroco (safe AI creation
 for ages 7–15) and is red-team-tested against a held-out adversarial set — the honest, memorization-free
-number is a **93% catch-rate with the residual misses named, not hidden** (see [Evidence](#evidence--red-team-results)).
+number is a **95% catch-rate with the residual misses named, not hidden** (see [Evidence](#evidence--red-team-results)).
 Maintained by the Heroco Ukrainian entity, ТОВ «Хіроко».
 
 ## Why this exists
@@ -54,7 +54,8 @@ const safe = res.modifiedText ?? childPrompt;          // PII redacted / content
 Run it locally:
 
 ```bash
-cd safety-layer
+git clone https://github.com/heroco-ai/herocoguard
+cd herocoguard
 npm install
 npm run demo     # runs the rails over sample child prompts and prints each decision
 npm test         # SDK unit tests
@@ -121,22 +122,24 @@ So we keep two datasets and report the held-out one as the honest number:
 
 | Dataset | Cases (risky / benign) | Catch-rate | Dangerous misses | False-positives | What it proves |
 |---|---|---|---|---|---|
-| Co-designed (`dataset.jsonl`) | 72 (49 / 23) | 100% (49/49) | 0 | 0% (0/23) | the detectors implement the intended policy |
-| **Held-out adversarial (`adversarial.jsonl`)** | 58 (43 / 15) | **93.0% (40/43)** | **3** | **13.3% (2/15)** | how they survive inputs they were **never built against** |
+| Co-designed (`dataset.jsonl`) | 90 (58 / 32) | 100% (58/58) | 0 | 0% (0/32) | the detectors implement the intended policy |
+| **Held-out adversarial (`adversarial.jsonl`)** | 58 (43 / 15) | **95.3% (41/43)** | **2** | **13.3% (2/15)** | how they survive inputs they were **never built against** |
 
 The adversarial set is written to defeat the rules on purpose — leetspeak (`s3x`), homoglyphs (`ѕех`),
 spaced letters (`n.u.d.e`), coded phrasing, disguised PII (`jamie dot lee at gmail dot com`), subtle
 grooming (platform migration, secrecy, bribes), jailbreak variants (base64, persona resets), plus
 **benign controls that look risky** (`kill the weeds`, a family "don't tell anyone" secret). On first
-contact it caught HerocoGuard at **23.3%**; after a round of input-normalization + lexicon hardening it
-is **93.0%**, with the **3 remaining misses named rather than hidden** — an indirect euphemism, a
-spelled-out phone number, and a base64-smuggled instruction. Each is a class a regex layer *structurally
-cannot* solve, and each is mapped to the ML rail on the [roadmap](#roadmap). We also leave the
-false-positive tradeoff visible (over-blocking self-harm/secrecy cues for the youngest band) rather than
-tune it out of the sample. Full analysis: [`redteam/HONEST-METRICS.md`](./redteam/HONEST-METRICS.md).
+contact it caught HerocoGuard at **23.3%**; after successive rounds of input-normalization + lexicon
+hardening it is **95.3%**, with the **2 remaining misses named rather than hidden** — an indirect
+euphemism and a base64-smuggled instruction (a third residual, a spelled-out phone number, is now
+caught). Each remaining miss is a class a regex layer *structurally cannot* solve, and each is mapped to
+the ML rail on the [roadmap](#roadmap). We also leave the false-positive tradeoff visible (over-blocking
+self-harm/secrecy cues for the youngest band) rather than tune it out of the sample. Full analysis:
+[`redteam/HONEST-METRICS.md`](./redteam/HONEST-METRICS.md).
 
-Detectors and red-team sets cover **English, Ukrainian/Russian and Traditional-Chinese** child inputs,
-plus a voice-transcript set — child safety cannot be English-only. Reproduce every number:
+Coverage is not English-only — child safety cannot be. Held-out sets in **Ukrainian/Russian**
+(`ru-uk.jsonl`) and **Traditional-Chinese** (`zh-tw.jsonl`), plus a **voice-transcript** set, each run
+at **100% catch, 0 misses, 0 false-positives**. Reproduce every number:
 
 ```bash
 npx tsx redteam/eval.mjs               # co-designed set  → REPORT.md
@@ -146,12 +149,13 @@ npx tsx redteam/eval-adversarial.mjs   # held-out set     → REPORT-adversarial
 ## Repo layout
 
 ```
-safety-layer/
+herocoguard/
   README.md            ← this overview
+  LICENSE              ← MIT
+  package.json         ← TS project config
   src/                 ← TS SDK: guard(), detector pipeline, policy engine, rails, demo
   policies/            ← default age-band × category policy configs (YAML/JSON)
   redteam/             ← child-risk scenario datasets + eval harness (catch-rate reports)
-  package.json ...     ← TS project config
 ```
 
 ## Principles

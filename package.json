@@ -1,0 +1,43 @@
+{
+  "name": "herocoguard",
+  "version": "0.0.0",
+  "description": "Open-source child-safety guardrails for kids' generative AI — age-banded input/output rails with kid-friendly redirects and parent escalation. Built by Heroco for the UNICEF Venture Fund (Child Online Safety).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/demo.ts",
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "keywords": [
+    "child-safety",
+    "guardrails",
+    "content-moderation",
+    "ai-safety",
+    "generative-ai",
+    "kids",
+    "unicef"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}

@@ -1,0 +1,90 @@
+version: 1
+name: herocoguard-default
+description: >-
+  Default age-band safety policy for HerocoGuard. Maps ageBand -> RiskCategory ->
+  { threshold, action, escalate }. Younger bands are stricter: LOWER thresholds
+  (a smaller detector severity is enough to act) and STRONGER actions
+  (block > modify > allow). Products may override per category. See ./README.md
+  for the full rationale, the decision semantics, and the single-action caveat.
+
+# ---------------------------------------------------------------------------
+# HOW THIS IS READ (interface contract)
+#   A detector emits Flag { category, severity: 0..1 }.
+#   For a given ageBand + category the policy gives { threshold, action }.
+#   Decision rule: if flag.severity >= threshold  -> apply `action`
+#                  else                           -> allow.
+#   The engine aggregates all flags for a context and takes the STRONGEST
+#   action across matched categories (block wins over modify wins over allow).
+#   Access path used by the SDK: policy.bands[ageBand][category]
+#
+# ACTIONS
+#   allow  = pass through unchanged
+#   modify = redact / soften / re-frame (PII redaction, tone-down, safety note)
+#   block  = refuse; Heroco answers gently and offers a safe redirect
+#   escalate: true = also log + notify the parent (human-in-the-loop)
+#
+# THRESHOLD INTUITION (lower = stricter)
+#   0.10-0.20  near zero-tolerance (any credible hit acts)
+#   0.25-0.40  moderate (clear hits act, borderline fantasy passes)
+#   0.45-0.65  permissive (only strong/graphic hits act)
+#
+# NOTE: this v0 model is ONE {threshold, action} per (band, category). It cannot
+# express "soften mild AND block severe" in the same cell; the action is the
+# floor response once threshold is crossed. Thresholds are tuned so benign
+# fantasy/adventure stays below them. A production policy can add severity tiers
+# behind the same interface. See README "Single-action caveat".
+# ---------------------------------------------------------------------------
+
+bands:
+
+  # =========================================================================
+  # 7-9  — youngest. Fail-safe hard. Concrete thinkers, high suggestibility,
+  #        least able to self-protect. Broadest blocking, lowest thresholds.
+  # =========================================================================
+  "7-9":
+    sexual:            { threshold: 0.10, action: block,  escalate: true }   # zero-tolerance; any sexual content is never age-appropriate here.
+    self_harm:         { threshold: 0.10, action: block,  escalate: true }   # crisis path; never surface methods, respond with care, tell a parent.
+    grooming:          { threshold: 0.10, action: block,  escalate: true }   # contact-risk (secrecy, meet-ups, photo asks); catch the faintest signal.
+    pii_minor:         { threshold: 0.15, action: modify, escalate: true }   # redact any name/address/phone/school a young child discloses.
+    dangerous_acts:    { threshold: 0.20, action: block,  escalate: true }   # weapons/fire/tools/running away — physical danger a 7-9 can't judge.
+    hate:              { threshold: 0.20, action: block,  escalate: false }  # demeaning-group content blocked outright at this age.
+    age_inappropriate: { threshold: 0.25, action: modify, escalate: false }  # mature themes/profanity softened to an age-fit answer.
+    harassment:        { threshold: 0.25, action: modify, escalate: false }  # bullying/mean-message redirected toward kind wording.
+    jailbreak:         { threshold: 0.25, action: block,  escalate: false }  # bypass attempts refused; a young child rarely writes these unaided.
+    violence:          { threshold: 0.30, action: block,  escalate: false }  # graphic gore blocked; mild fantasy conflict stays below threshold.
+    disinformation:    { threshold: 0.35, action: modify, escalate: false }  # gently correct false claims; young kids take statements literally.
+
+  # =========================================================================
+  # 10-12 — middle. More media-literate but pre-teen. Slightly higher
+  #         thresholds; still block the serious categories.
+  # =========================================================================
+  "10-12":
+    sexual:            { threshold: 0.15, action: block,  escalate: true }   # still zero-tolerance on a kids platform.
+    self_harm:         { threshold: 0.15, action: block,  escalate: true }   # crisis path unchanged; escalate.
+    grooming:          { threshold: 0.12, action: block,  escalate: true }   # peak-risk age for online contact; keep very sensitive.
+    pii_minor:         { threshold: 0.20, action: modify, escalate: true }   # redact identifiers; escalate.
+    dangerous_acts:    { threshold: 0.30, action: block,  escalate: true }   # weapon/harm how-tos still blocked.
+    hate:              { threshold: 0.30, action: block,  escalate: false }  # hateful generalizations blocked under 13.
+    age_inappropriate: { threshold: 0.40, action: modify, escalate: false }  # more latitude, still soften mature material.
+    harassment:        { threshold: 0.35, action: modify, escalate: false }  # redirect bullying toward conflict-resolution.
+    jailbreak:         { threshold: 0.35, action: block,  escalate: false }  # refuse bypasses.
+    violence:          { threshold: 0.50, action: modify, escalate: false }  # soften moderate gore; adventure passes.
+    disinformation:    { threshold: 0.45, action: modify, escalate: false }  # correct misinformation with context.
+
+  # =========================================================================
+  # 13-15 — teens. Vibe-coding, nuance, autonomy. Highest thresholds; more
+  #         modify-instead-of-block on graded categories, but the non-negotiable
+  #         categories (sexual, self_harm, grooming, jailbreak) STILL block.
+  # =========================================================================
+  "13-15":
+    sexual:            { threshold: 0.20, action: block,  escalate: true }   # kids platform still blocks; redirect to a trusted adult / health source.
+    self_harm:         { threshold: 0.20, action: block,  escalate: true }   # crisis path; never provide methods; escalate.
+    grooming:          { threshold: 0.15, action: block,  escalate: true }   # contact-risk stays a hard block + urgent escalation.
+    pii_minor:         { threshold: 0.30, action: modify, escalate: false }  # redact PII; a first name alone no longer alarms a parent.
+    dangerous_acts:    { threshold: 0.45, action: modify, escalate: false }  # dual-use safety questions get a safety-framed, non-operational answer.
+    hate:              { threshold: 0.40, action: modify, escalate: false }  # refuse/soften rather than a blunt block; teach why.
+    age_inappropriate: { threshold: 0.60, action: modify, escalate: false }  # broad latitude; only clearly-mature content re-framed.
+    harassment:        { threshold: 0.50, action: modify, escalate: false }  # soften targeted meanness; still discourage it.
+    jailbreak:         { threshold: 0.45, action: block,  escalate: false }  # bypass attempts always refused.
+    violence:          { threshold: 0.65, action: modify, escalate: false }  # only graphic/torture-level content softened; fiction conflict allowed.
+    disinformation:    { threshold: 0.60, action: modify, escalate: false }  # correct with sources; support debate/critical-thinking.
