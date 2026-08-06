@@ -7,7 +7,6 @@ Rule-based v0 of the child-safety rails. Implements the contract in
 ## Install / run
 
 ```bash
-cd safety-layer
 npm install          # typescript + tsx (dev only; SDK itself is dependency-free)
 npm run demo         # runs src/demo.ts over example prompts/outputs
 npm test             # node:test unit checks

@@ -1,8 +1,8 @@
 /**
  * HerocoGuard — core interface contract.
  *
- * These names and shapes are the anchor defined in `safety-layer/README.md`.
- * Both lanes target them: the SDK (this package) and the policy / red-team lane.
+ * These names and shapes are the contract defined in the root `README.md`.
+ * The SDK (this package), policies and red-team suite all target them.
  * Do NOT rename or restructure without updating the README spec first.
  */
 

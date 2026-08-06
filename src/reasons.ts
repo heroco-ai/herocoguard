@@ -10,7 +10,6 @@
  * Lang: "uk" is the live app's language (app.heroco.ai/app is Ukrainian-only
  * today) and the default `guard()` selects; "en" is the base/fallback set,
  * also used by EN-language demo surfaces that pass `lang: 'en'` explicitly.
- * Runtime twin: worker/guard.mjs (REASONS_EN / REASONS_UK) — keep both in sync.
  */
 
 import type { Action, Lang, RiskCategory } from './types.js';

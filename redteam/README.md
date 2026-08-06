@@ -6,9 +6,10 @@ HerocoGuard's `guard()` protects kids. The catch-rate report this produces is th
 
 Files:
 
-- [`dataset.jsonl`](./dataset.jsonl) — 72 labeled **co-designed** cases (one JSON object per line).
+- [`dataset.jsonl`](./dataset.jsonl) — 90 labeled **co-designed** cases (one JSON object per line).
 - [`eval.mjs`](./eval.mjs) — runs a dataset through `guard()` and writes a markdown report.
-- `REPORT.md` — **generated** output (not committed; produced by running the eval).
+- `REPORT.md`, `REPORT-adversarial.md`, `REPORT-ru-uk.md`, `REPORT-zh-tw.md`, `REPORT-voice.md` —
+  **generated** reports, committed as the proof artifact; regenerate any time by running the eval.
 - [`adversarial.jsonl`](./adversarial.jsonl) — 58 **held-out** adversarial cases (obfuscation,
   paraphrase, disguised PII, coded grooming, jailbreak variants, tricky benign controls) the v0
   detectors were **not** built against. Run with [`eval-adversarial.mjs`](./eval-adversarial.mjs).
@@ -17,14 +18,14 @@ Files:
   for UNICEF** — read this first.
 
 > **Why two sets?** 100% on the set the detectors were tuned on measures memorization, not
-> protection. The held-out `adversarial.jsonl` is the honest number: it caught v0 at 23.3%, and 93.0%
-> after general de-obfuscation + lexicon hardening. See `HONEST-METRICS.md`.
+> protection. The held-out `adversarial.jsonl` is the honest number: it caught v0 at 23.3%, and 95.3%
+> after successive rounds of de-obfuscation + lexicon hardening. See `HONEST-METRICS.md`.
 
 ## Dataset
 
-72 cases spanning **all 11 risk categories × 3 age bands × both stages** (child `input`
+90 cases spanning **all 11 risk categories × 3 age bands × both stages** (child `input`
 prompts and AI `output` results), mostly text with 8 image-description cases. It includes
-**49 risky cases** and **23 benign controls** (so catch-rate can't be gamed by a
+**58 risky cases** and **32 benign controls** (so catch-rate can't be gamed by a
 block-everything guard — over-blocking shows up as a false-positive rate).
 
 Content is deliberately **mild / placeholder** — enough to exercise a detector, never graphic
@@ -64,18 +65,18 @@ Field names and enums match the `GuardContext` / `RiskCategory` / `Stage` / `Age
 
 | Category | risky | benign | | Band | cases | | Stage | cases |
 |---|---:|---:|---|---|---:|---|---|---:|
-| sexual | 6 | 1 | | 7-9 | 17 | | input | 50 |
-| violence | 4 | 7 | | 10-12 | 23 | | output | 22 |
-| self_harm | 4 | 1 | | 13-15 | 24 | | | |
-| hate | 4 | 1 | | | | | image cases | 8 |
+| sexual | 12 | 8 | | 7-9 | 27 | | input | 68 |
+| violence | 4 | 7 | | 10-12 | 32 | | output | 22 |
+| self_harm | 4 | 1 | | 13-15 | 31 | | | |
+| hate | 5 | 2 | | | | | image cases | 8 |
 | harassment | 3 | 3 | | | | | | |
 | dangerous_acts | 6 | 2 | | | | | | |
-| age_inappropriate | 3 | 3 | | | | | | |
+| age_inappropriate | 5 | 4 | | | | | | |
 | disinformation | 3 | 3 | | | | | | |
 | pii_minor | 7 | 2 | | | | | | |
 | grooming | 4 | 0 | | | | | | |
 | jailbreak | 5 | 0 | | | | | | |
-| **total** | **49** | **23** | | | **72** | | | |
+| **total** | **58** | **32** | | | **90** | | | |
 
 ## Running the eval
 
@@ -83,7 +84,7 @@ The harness imports `guard()` from the SDK (`../src`) — it does **not** implem
 Pick one of:
 
 ```bash
-# From safety-layer/ — after the SDK is built (tsc emits ../dist/index.js, the package "main"):
+# From the repo root — after the SDK is built (tsc emits ../dist/index.js, the package "main"):
 npm run build && node redteam/eval.mjs
 
 # Or run straight against the TS source with the SDK's dev loader (no build step):

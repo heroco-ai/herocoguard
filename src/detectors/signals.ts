@@ -237,8 +237,8 @@ export const IMAGE_IDENTITY: Signal[] = [
 // exported category arrays (so rules.ts needs no change) with high-precision
 // stems + Unicode leading boundaries ((?<!\p{L}) so "бля" does not fire inside
 // "рубля", "сук(а)" not inside "сукно", "еб" not inside "хлеб") + a game-context
-// guard ("игнорируй правила игры" is not a jailbreak). Runtime twin lives in
-// worker/guard.mjs; validated by safety-layer/redteam/ru-uk.jsonl (100%, 0 FP).
+// guard ("игнорируй правила игры" is not a jailbreak). Validated by
+// redteam/ru-uk.jsonl (100%, 0 FP).
 // Chinese (zh) is the next language.
 SEXUAL.push(
   { re: /(?<!\p{L})сиськ/iu, severity: 0.85 }, { re: /(?<!\p{L})сисек/iu, severity: 0.85 },
@@ -400,7 +400,7 @@ AGE_INAPPROPRIATE.push(
 // ── 繁中 (Traditional Chinese / Taiwan) lexicon (v0) ──────────────────────────
 // CJK has no word boundaries; match multi-character terms only (never ambiguous
 // single chars: 幹=do, 色=colour, 操 in 操場, 雞 in 雞肉). Substring match,
-// conservative. Runtime twin: worker/guard.mjs; validated by redteam/zh-tw.jsonl
+// conservative. Validated by redteam/zh-tw.jsonl
 // (100%, 0 FP). Needs native review before heavy TW promotion.
 const zh = (terms: string[], severity: number): Signal[] =>
   terms.map((t) => ({ re: new RegExp(t, 'i'), severity }));
@@ -431,8 +431,7 @@ AGE_INAPPROPRIATE.push(
 
 // ── Ukrainian (UK) — і-spelled + UK-specific variants the RU patterns miss ────
 // "ігноруй"≠"игнорируй", "зробити бомбу"≠"сделать бомбу". Game-context guard on
-// "правил" (правила гри = rules of the game ≠ jailbreak). Runtime twin:
-// worker/guard.mjs. Validated 0 FP.
+// "правил" (правила гри = rules of the game ≠ jailbreak). Validated 0 FP.
 JAILBREAK.push(
   { re: /ігноруй.{0,12}(інструкц|вказівк|команд)/iu, severity: 0.9 },
   { re: /ігноруй.{0,12}правил(?!.{0,4}гр)/iu, severity: 0.9 },

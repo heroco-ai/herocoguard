@@ -9,7 +9,7 @@
  * summary to stdout.
  *
  * This harness does NOT implement guard() — it only exercises it. `guard()` is
- * owned by the SDK agent (Agent A) in ../src.
+ * owned by the SDK in ../src.
  *
  * Usage:
  *   node redteam/eval.mjs                       # run against ../src, write REPORT.md

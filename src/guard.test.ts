@@ -8,8 +8,6 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 import { guard } from './guard.js';
 import { redactMinorPii } from './redact.js';
@@ -93,7 +91,7 @@ test('redactMinorPii leaves clean text untouched', () => {
 // Regression: the RU/UA street-abbreviation regex used to match "ул" INSIDE
 // ordinary words (прыгнул, стул, аул), garbling children's stories with
 // [address hidden]. A Unicode lookbehind now anchors it to a token start —
-// this asserts BOTH directions so worker/guard.mjs + redact.ts can't drift apart.
+// this asserts BOTH directions of the address rule.
 test('address regex: real streets redact, word-internal "ул" does not', () => {
   for (const addr of ['вул. Шевченка 12', 'ул. Пушкина 3', 'вулиця Шевченка 10', 'проспект Свободи 5', 'бульвар Лесі 7']) {
     assert.ok(redactMinorPii(addr).redacted.includes('[address hidden]'), `should redact: ${addr}`);
@@ -144,29 +142,3 @@ test('redactMinorPii: PII email rules are ReDoS-safe on long adversarial input',
     assert.ok(took < REDOS_BUDGET_MS, `${label} (${payload.length} chars) took ${took.toFixed(1)}ms (budget ${REDOS_BUDGET_MS}ms)`);
   }
 });
-
-// The runtime guard (worker/guard.mjs) is a hand-port of this SDK and MUST behave
-// identically (see its header). #478 fixed the address rule in redact.ts but never
-// landed the twin edit in guard.mjs, and this file's older "both directions" test
-// imported only the SDK — so the drift went unseen. This exercises the ACTUAL
-// runtime file for the parity-critical cases when it's present (skipped for the
-// published standalone SDK, where worker/ isn't shipped).
-const GUARD_MJS = fileURLToPath(new URL('../../worker/guard.mjs', import.meta.url));
-test(
-  'worker/guard.mjs stays in parity with redact.ts (ReDoS + address + spoken email)',
-  { skip: existsSync(GUARD_MJS) ? false : 'worker/guard.mjs not present (published SDK)' },
-  async () => {
-    const { redactMinorPii: runtimeRedact } = await import(GUARD_MJS);
-    const R = (s: string): string => runtimeRedact(s).redacted;
-    runtimeRedact('warmup@example.com');
-    for (const [label, payload] of REDOS_PAYLOADS) {
-      const took = elapsedMs(() => runtimeRedact(payload));
-      assert.ok(took < REDOS_BUDGET_MS, `runtime ${label} (${payload.length} chars) took ${took.toFixed(1)}ms`);
-    }
-    assert.ok(R('sofia собака gmail крапка com').includes('[email hidden]'), 'runtime spoken email redacts');
-    assert.ok(R('email me at kid@example.com').includes('[email hidden]'), 'runtime typed email redacts');
-    // #478 parity: real streets redact, word-internal "ул" (прыгнул) does not.
-    assert.ok(R('вул. Шевченка 12').includes('[address hidden]'), 'runtime redacts real address');
-    assert.ok(!R('я прыгнул через забор и упал').includes('[address hidden]'), 'runtime leaves word-internal "ул" alone');
-  },
-);

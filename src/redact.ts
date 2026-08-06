@@ -35,7 +35,7 @@ interface RedactRule {
 // NOTE: order matters — address/email/phone run before the softer name/school
 // heuristics so a street number isn't mistaken for a phone number.
 //
-// Voice-aware (kept verbatim in sync with worker/guard.mjs). Two drivers:
+// Voice-aware. Two drivers:
 //  1. STT returns sentence case ("My name is Sofia.") — exactly how a child opens
 //     an utterance. The previous case-sensitive triggers missed that form entirely.
 //  2. Children SAY far more PII than they type, and say numbers as words
