@@ -1,11 +1,11 @@
 # HerocoGuard — open child-safety guardrails for kids' generative AI
 
-> Working name (provisional). Open-source safety middleware that makes generative AI
+> Open-source safety middleware that makes generative AI
 > safe **for and with children**. Built by Heroco; carved out as an open component for the
 > UNICEF Venture Fund (Child Online Safety track). License: **MIT** (see [LICENSE](./LICENSE)).
 
 **Status:** v0 scaffold, July 2026. Target: working prototype + red-team results ready for a
-UNICEF application by **20 Sept 2026**. Repo lives under the Heroco **Ukrainian** entity when split out.
+UNICEF application by **20 Sept 2026**. Owned by the Heroco **Ukrainian** entity, ТОВ «Хіроко».
 
 ## Why this exists
 
