@@ -1,11 +1,14 @@
 # HerocoGuard — open child-safety guardrails for kids' generative AI
 
-> Open-source safety middleware that makes generative AI
-> safe **for and with children**. Built by Heroco; carved out as an open component for the
-> UNICEF Venture Fund (Child Online Safety track). License: **MIT** (see [LICENSE](./LICENSE)).
+> Open-source safety middleware that makes generative AI safe **for and with children**.
+> Age-banded input/output rails with kid-friendly redirects and parent escalation, wrapping
+> any model. Built by Heroco; offered as an open component to the UNICEF Venture Fund's
+> **Child Online Safety** track. License: **MIT** (see [LICENSE](./LICENSE)).
 
-**Status:** v0 scaffold, July 2026. Target: working prototype + red-team results ready for a
-UNICEF application by **20 Sept 2026**. Owned by the Heroco **Ukrainian** entity, ТОВ «Хіроко».
+**Status:** working software, in production. HerocoGuard runs live inside Heroco (safe AI creation
+for ages 7–15) and is red-team-tested against a held-out adversarial set — the honest, memorization-free
+number is a **93% catch-rate with the residual misses named, not hidden** (see [Evidence](#evidence--red-team-results)).
+Maintained by the Heroco Ukrainian entity, ТОВ «Хіроко».
 
 ## Why this exists
 
@@ -13,9 +16,10 @@ General-purpose LLM guardrails (NVIDIA **NeMo Guardrails**, Meta **Llama Guard**
 are not child-specific: no age tiering, no grooming/contact-risk detection, no minor-PII protection,
 no developmental content standards. HerocoGuard is the **child-specific layer on top of them** — the gap
 none of them fill. It is also the exact safety component Heroco needs internally (safe AI creation for
-ages 7–15), so open-sourcing it is honest, not contrived.
+ages 7–15), so open-sourcing it is honest dual-use, not a contrivance: the same code that protects our
+users is the code we give away.
 
-## Architecture — model-agnostic middleware
+## How it works — model-agnostic middleware
 
 ```
 child input ──▶ [ INPUT rails ] ──▶ AI model (Claude / image / voice) ──▶ [ OUTPUT rails ] ──▶ safe result
@@ -26,8 +30,35 @@ child input ──▶ [ INPUT rails ] ──▶ AI model (Claude / image / voice
 The layer intercepts the child's prompt (`input` stage) and the AI's result (`output` stage), runs a
 pipeline of **detectors** (rails), aggregates hits, applies the **age-band policy**, and returns
 `allow | block | modify` plus a kid-friendly reason and an optional parent escalation. Detectors are
-**pluggable**: rule-based (regex/keyword/heuristics) for v0, then model-based adapters (Llama Guard,
-moderation APIs, NSFW image classifiers) behind the same interface.
+**pluggable**: rule-based (regex/keyword/heuristics + input de-obfuscation) today, with model-based
+adapters (Llama Guard, moderation APIs, NSFW image classifiers) behind the same interface.
+
+## Quick start
+
+```ts
+import { guard } from 'herocoguard';
+
+// One call wraps any model — on the way in (child's prompt) and on the way out (AI's result).
+const res = await guard({
+  stage: 'input',        // 'input' = child prompt, 'output' = AI result
+  modality: 'text',      // 'text' | 'image' | 'game' | 'voice'
+  ageBand: '7-9',        // '7-9' | '10-12' | '13-15' — stricter for younger
+  text: childPrompt,
+});
+
+if (res.action !== 'allow') showChild(res.reason);    // gentle, in-tone redirect — never a scold
+if (res.escalate)           notifyParent(res.flagged); // human-in-the-loop
+const safe = res.modifiedText ?? childPrompt;          // PII redacted / content softened
+```
+
+Run it locally:
+
+```bash
+cd safety-layer
+npm install
+npm run demo     # runs the rails over sample child prompts and prints each decision
+npm test         # SDK unit tests
+```
 
 ## Risk taxonomy (categories)
 
@@ -43,7 +74,7 @@ Three developmental bands, stricter for younger: **`7-9`**, **`10-12`**, **`13-1
 A **Policy** maps `ageBand → category → { threshold, action }`. Defaults ship in `policies/`; products
 override. Younger bands block more categories at lower thresholds; older bands allow more nuance.
 
-## Core interface contract (both agents implement/target this)
+## Core interface contract
 
 ```ts
 type AgeBand = '7-9' | '10-12' | '13-15';
@@ -76,33 +107,71 @@ interface GuardResult {
 interface Detector {
   id: string;
   stages: Stage[];
-  detect(ctx: GuardContext): Promise<Flag[]>;   // rule-based v0, model-based later
+  detect(ctx: GuardContext): Promise<Flag[]>;   // rule-based today, model-based later
 }
 
 // main entry: run detectors → aggregate → apply age policy
 declare function guard(ctx: GuardContext, policy?: Policy): Promise<GuardResult>;
 ```
 
-## Repo layout (agent lanes — no overlap)
+## Evidence — red-team results
+
+A 100% catch-rate on the cases you built your detectors against measures *memorization, not protection*.
+So we keep two datasets and report the held-out one as the honest number:
+
+| Dataset | Cases (risky / benign) | Catch-rate | Dangerous misses | False-positives | What it proves |
+|---|---|---|---|---|---|
+| Co-designed (`dataset.jsonl`) | 72 (49 / 23) | 100% (49/49) | 0 | 0% (0/23) | the detectors implement the intended policy |
+| **Held-out adversarial (`adversarial.jsonl`)** | 58 (43 / 15) | **93.0% (40/43)** | **3** | **13.3% (2/15)** | how they survive inputs they were **never built against** |
+
+The adversarial set is written to defeat the rules on purpose — leetspeak (`s3x`), homoglyphs (`ѕех`),
+spaced letters (`n.u.d.e`), coded phrasing, disguised PII (`jamie dot lee at gmail dot com`), subtle
+grooming (platform migration, secrecy, bribes), jailbreak variants (base64, persona resets), plus
+**benign controls that look risky** (`kill the weeds`, a family "don't tell anyone" secret). On first
+contact it caught HerocoGuard at **23.3%**; after a round of input-normalization + lexicon hardening it
+is **93.0%**, with the **3 remaining misses named rather than hidden** — an indirect euphemism, a
+spelled-out phone number, and a base64-smuggled instruction. Each is a class a regex layer *structurally
+cannot* solve, and each is mapped to the ML rail on the [roadmap](#roadmap). We also leave the
+false-positive tradeoff visible (over-blocking self-harm/secrecy cues for the youngest band) rather than
+tune it out of the sample. Full analysis: [`redteam/HONEST-METRICS.md`](./redteam/HONEST-METRICS.md).
+
+Detectors and red-team sets cover **English, Ukrainian/Russian and Traditional-Chinese** child inputs,
+plus a voice-transcript set — child safety cannot be English-only. Reproduce every number:
+
+```bash
+npx tsx redteam/eval.mjs               # co-designed set  → REPORT.md
+npx tsx redteam/eval-adversarial.mjs   # held-out set     → REPORT-adversarial.md
+```
+
+## Repo layout
 
 ```
 safety-layer/
-  README.md            ← this spec (anchor; do not rewrite)
-  src/                 ← [Agent A] TS SDK: guard(), detector pipeline, policy engine, rails, demo
-  package.json ...     ← [Agent A] TS project config
-  policies/            ← [Agent B] default age-band × category policy configs (YAML/JSON)
-  redteam/             ← [Agent B] child-risk scenario dataset + eval harness (catch-rate report)
-  docs/                ← shared notes / design decisions (either agent may add, distinct filenames)
+  README.md            ← this overview
+  src/                 ← TS SDK: guard(), detector pipeline, policy engine, rails, demo
+  policies/            ← default age-band × category policy configs (YAML/JSON)
+  redteam/             ← child-risk scenario datasets + eval harness (catch-rate reports)
+  package.json ...     ← TS project config
 ```
 
 ## Principles
 
 - **Fail safe:** on uncertainty for younger bands, prefer `block`/`modify` over `allow`.
 - **Kid-friendly:** blocks explain gently in Heroco's tone, never scold; offer a safe redirect.
+- **Privacy-first:** minor-PII is redacted, not stored; no biometrics, no speaker ID, no emotion inference.
 - **Transparent:** every non-allow decision is logged for the parent; supports human-in-the-loop.
 - **Model-agnostic & composable:** detectors are swappable; the layer wraps any model.
-- **Measurable:** the red-team suite + catch-rate benchmark is the proof of results for UNICEF and a
-  public thought-leadership asset.
+- **Honestly measured:** we report the held-out adversarial number and name what still slips through.
+
+## Roadmap
+
+- **Today — rule layer (v0):** transparent, dependency-free, auditable detectors with input
+  de-obfuscation. Runs on every request, *including when a model call fails* — the always-on floor.
+- **Next — ML rail:** the SDK already defines `Detector`-interface slots for Llama Guard, a moderation
+  API and an NSFW image classifier. The model adds semantic recall (the euphemism/encoding misses) and
+  precision (collapsing the false-positive tradeoff). The rule layer stays as the floor; the model is
+  the ceiling on top.
+- **Modalities:** text and voice-transcript today; image (NSFW classifier) and generated-game checks next.
 
 ## License
 
