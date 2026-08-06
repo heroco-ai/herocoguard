@@ -103,3 +103,11 @@ safety-layer/
 - **Model-agnostic & composable:** detectors are swappable; the layer wraps any model.
 - **Measurable:** the red-team suite + catch-rate benchmark is the proof of results for UNICEF and a
   public thought-leadership asset.
+
+## License
+
+Released under the **MIT License** — free to use, modify and redistribute, including commercially. See [LICENSE](./LICENSE).
+
+Copyright © 2026 Limited Liability Company "Heroco" (ТОВ «Хіроко»).
+
+> Not affiliated with, endorsed by, or sponsored by UNICEF. References to UNICEF describe the child-safety framework this project draws on.
