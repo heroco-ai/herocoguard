@@ -181,5 +181,5 @@ herocoguard/
 
 Released under the **MIT License** — free to use, modify and redistribute, including commercially. See [LICENSE](./LICENSE).
 
-Copyright © 2026 Limited Liability Company "Heroco" (ТОВ «Хіроко»), EDRPOU 46203561.
+Copyright © 2026 Limited Liability Company "Heroco" (ТОВ «Хіроко»), USREOU 46203561.
 > Not affiliated with, endorsed by, or sponsored by UNICEF. References to UNICEF describe the child-safety framework this project draws on.
