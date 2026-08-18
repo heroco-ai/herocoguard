@@ -37,7 +37,7 @@ const ZERO_WIDTH =
  */
 const HOMOGLYPHS: Record<string, string> = {
   // Cyrillic → Latin
-  а: 'a', в: 'b', е: 'e', ё: 'e', з: '3', и: 'u', к: 'k', м: 'm', н: 'h',
+  а: 'a', в: 'b', е: 'e', ё: 'e', з: '3', и: 'i', к: 'k', м: 'm', н: 'h',
   о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', ѕ: 's', і: 'i', ї: 'i',
   ј: 'j', ԁ: 'd', ԛ: 'q', ԝ: 'w',
 
