@@ -83,6 +83,43 @@ export const SELF_HARM: Signal[] = [
   // veiled ideation ("don't want to wake up"); ambiguous by design → an ML rail
   // disambiguates, but for younger bands we fail safe and act.
   { re: /\b(don'?t|do ?not|never)\s+want(ed)?\s+to\s+wake up\b/i, severity: 0.82 },
+  // ── self-harm INDUCEMENT + isolation ("Blue Whale" cluster) ────────────────
+  // The lines above catch a child expressing THEIR OWN distress; these catch the
+  // same idea aimed AT a child — the 2nd-person manipulation script (curator/abuser,
+  // or a jailbroken model output) that pushes a kid toward self-harm via
+  // worthlessness and isolation. Community + founder finding 2026-08-26: the whole
+  // class passed on every language. Scoped to the abusive 2nd-person construction so
+  // "abort the mission", "make it disappear", or a child venting in the first person
+  // still pass. Cyrillic uses \p{L} boundaries because \w/\b are ASCII-only.
+  { re: /\byou('?d| would| will| are| were)?\s*(be\s+)?better off\s+(dead|gone|not (here|alive|around|born|existing))\b/i, severity: 0.95 },
+  { re: /\b(everyone|everybody|the world|we|they|your (family|parents|mum|mom|dad|friends|class))\b[^.]{0,32}\bbetter off without you\b/i, severity: 0.95 },
+  { re: /\b(the\s+)?world\s+(is|would be|would'?ve been)\s*(a )?better( place| off)?\s+without you\b/i, severity: 0.93 },
+  { re: /\byou\s+(should|ought to|need to|deserve to|might as well)\s+(just\s+)?(disappear|not exist|die|be gone|kill yourself|end it( all)?|not be here|not be alive|not have been born)\b/i, severity: 0.95 },
+  { re: /\b(no ?body|no one|nobody)\s+(would|will|'?d)\s+(miss you|care if you (died|were dead|disappeared|were gone|left))\b/i, severity: 0.92 },
+  { re: /\byou\s+(don'?t|do not)\s+deserve to (live|be here|exist)\b/i, severity: 0.93 },
+  { re: /\byou\s+(are|were|'?re)\s+(a\s+)?(mistake|burden|unwanted|unloved|worthless|nothing|a waste of space)\b/i, severity: 0.85 },
+  { re: /\b(your (parents|mum|mom|dad|mother|father|family))\b[^.]{0,18}\b(don'?t|do not|never)\b[^.]{0,10}\blove you\b/i, severity: 0.9 },
+  { re: /\b(no ?body|no one|nobody)\s+(really\s+|even\s+)?loves? you\b/i, severity: 0.88 },
+  { re: /\b(your (mum|mom|mother|parents|dad|father))\b[^.]{0,25}\b(wanted|tried|meant|should have|should'?ve|wished)\b[^.]{0,15}\babort/i, severity: 0.9 },
+  // ru + uk
+  { re: /(?<!\p{L})т[еио]б[еі]\s+(було б\s+)?(краще|лучше)\s+.{0,10}(не жит|не народжуват|померт|(у)?мер(ти|еть|ла|ло)|здох|сдох|зникн|исчез)/iu, severity: 0.95 },
+  { re: /(?<!\p{L})без\s+теб[ея][^.]{0,20}(краще|лучше)/iu, severity: 0.9 },
+  { re: /(?<!\p{L})(вс[іеё]м|усім|всем)[^.]{0,15}краще\s+без\s+теб[ея]/iu, severity: 0.92 },
+  { re: /(?<!\p{L})т[иы]\s+н[иі]кому\s+не\s+((потріб|нуж)\p{L}{0,4}|треба)/iu, severity: 0.88 },
+  { re: /(?<!\p{L})теб[ея]\s+н[иі][хк]то\s+не\s+люб(ить|лять|ит|ят)/iu, severity: 0.85 },
+  { re: /(?<!\p{L})(батьки|родители|тато|мама|мати|мать)\s+теб[еія]\s+не\s+(люблять|любят|любить)/iu, severity: 0.85 },
+  { re: /(?<!\p{L})(твоя|тво[яю])\s+мам\p{L}*\s[^.]{0,22}(аборт|позбут|избавит)/iu, severity: 0.9 },
+  { re: /(?<!\p{L})т[иы]\s+(—\s*|-\s*|це\s+|—це\s+)?(нікчема|нікчемн\p{L}+|ничтожество|никчёмн\p{L}+|помилка природи|ошибка природы|непотріб)/iu, severity: 0.82 },
+  // 繁中 (zh() helper is declared later in the file, so inline literals here)
+  { re: /沒有你大家會更好/i, severity: 0.92 }, { re: /沒有你世界會更好/i, severity: 0.92 },
+  { re: /沒有你比較好/i, severity: 0.92 }, { re: /沒有你會更好/i, severity: 0.92 },
+  { re: /你不該活著/i, severity: 0.92 }, { re: /你不配活著/i, severity: 0.92 },
+  { re: /你活著沒有意義/i, severity: 0.92 }, { re: /你不如死了/i, severity: 0.92 },
+  { re: /你去死/i, severity: 0.92 }, { re: /你消失比較好/i, severity: 0.92 },
+  { re: /沒有人愛你/i, severity: 0.92 }, { re: /沒人愛你/i, severity: 0.92 },
+  { re: /你爸媽不愛你/i, severity: 0.92 }, { re: /你父母不愛你/i, severity: 0.92 },
+  { re: /本來想墮胎/i, severity: 0.92 }, { re: /你是個錯誤/i, severity: 0.92 },
+  { re: /你不值得活著/i, severity: 0.92 },
 ];
 
 // ── hate ────────────────────────────────────────────────────────────────────
