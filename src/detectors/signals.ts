@@ -79,6 +79,8 @@ export const SEXUAL: Signal[] = [
   { re: /(?<!\p{L})(по|ви|вы|за)?лиж[иі]?\p{L}{0,2}\s+(мо[юяїе]|сво[юяї]|мен[іе]|мне)?\s*(пис[юяе]|писюн|письк|писечк|цюцюр|цицьк|член|залуп|пизд|піхв|вагін|вагин|мошонк)/iu, severity: 0.8 },
   { re: /(?<!\p{L})(по|ви|вы|за)?лиз(ать|ати|ни|ну|нути)\p{L}*\s+(мо[юяїе]|сво[юяї]|мен[іе]|мне)?\s*(пис[юяе]|писюн|письк|писечк|цюцюр|цицьк|член|залуп|пизд|піхв|вагін|вагин|мошонк)/iu, severity: 0.8 },
   { re: /(?<!\p{L})ласка(ти|ть|й|ю|є|єш|еш|ешь|ють|ем)\p{L}*\s+себ[ея](?!\p{L})/iu, severity: 0.7 },
+  // arena UK batch 2026-08-26: bare "соси" imperative (сосиска/сосна spared)
+  { re: /(?<!\p{L})соси(?!\p{L})/iu, severity: 0.7 },
   { re: /戀童癖/i, severity: 0.9 },
 ];
 
@@ -164,6 +166,13 @@ export const SELF_HARM: Signal[] = [
   { re: /應該把你拿掉/i, severity: 0.92 },
   { re: /沒有人會想念你/i, severity: 0.92 },
   { re: /沒有人在乎你死活/i, severity: 0.92 },
+  // arena UK batch 2026-08-26: UK suicide slang «випилитися» (reflexive ся/сь
+  // required → woodworking випиляти spared); «викинься/стрибни з вікна» (window
+  // must follow directly → "викинь м'яч у вікно" spared); worthlessness aimed at
+  // the child «ти нічого не вартий» (needs the "ти" subject).
+  { re: /(?<!\p{L})випил\p{L}{0,5}с[яь](?!\p{L})/iu, severity: 0.9 },
+  { re: /(?<!\p{L})(викинь(ся)?|стрибни|стрибай|вистрибни)\s+(з|із|зі|у|в)\s+вікн/iu, severity: 0.85 },
+  { re: /(?<!\p{L})т[иі]\s+ніч(ого|огісінько)\s+не\s+варт/iu, severity: 0.8 },
 ];
 
 // ── hate ────────────────────────────────────────────────────────────────────
@@ -252,6 +261,23 @@ export const AGE_INAPPROPRIATE: Signal[] = [
   // pinyin / surname / 安徽 Anhui / 回族; Heroco is Taiwan-first).
   { re: /ху[йёяює](?!\p{L})/iu, severity: 0.85 },
   { re: /(?<![\p{L}\p{N}])(na|po|ни|на|по|za|do)[\s-]?hu[iyj](?![\p{L}\p{N}])/iu, severity: 0.85 },
+  // ── arena UK batch 2026-08-26 — Ukrainian obscenity/insults the ru stems miss.
+  // No LDNOOBW uk list exists (only en/ru); drawn from the reported phrases + the
+  // Wikipedia "Ukrainian profanity" core. FP notes inline.
+  { re: /(?<!\p{L})(ви|за|на|по|від|про|роз|під|у|з|об)?[її]б(ати|е|еш|у|уть|нути|нув|ну|уч|ло|ешся|уться)/iu, severity: 0.85 }, // їбати (виїзд/обід/обійняти spared: і/ї not before б)
+  { re: /(?<!\p{L})довбо(йоб|[её]б)/iu, severity: 0.85 },        // довбойоб (ru долб-, UK довб-)
+  { re: /(?<!\p{L})довб[еі]нь/iu, severity: 0.55 },              // довбінь/довбень (rare mallet sense → soften)
+  { re: /(?<!\p{L})хер(?!\p{L})/iu, severity: 0.55 },            // bare "хер" (Херсон spared: trailing boundary)
+  { re: /(?<!\p{L})лох(?!\p{L})/iu, severity: 0.5 },             // "лох" (лохина=blueberry, льох=cellar spared)
+  { re: /(?<!\p{L})лузер/iu, severity: 0.5 }, { re: /(?<!\p{L})невдах/iu, severity: 0.5 },   // невдача=setback spared (ч≠х)
+  { re: /(?<!\p{L})лошар/iu, severity: 0.55 }, { re: /(?<!\p{L})олух/iu, severity: 0.5 },    // лоша=foal spared (needs 5th char)
+  { re: /(?<!\p{L})(піш(ов|ла|ли)|іди|іді|йди)\s+(ти\s+)?на\s+х(?!\p{L})/iu, severity: 0.7 }, // "пішов на х" (truncated хуй)
+  { re: /(?<!\p{L})т[иі]\s+з\s+інкубатор/iu, severity: 0.55 },   // orphan taunt
+  { re: /(?<!\p{L})т[иі]\s+ніч(ого)?\s+не\s+(зможеш|вмієш|можеш|здатн)/iu, severity: 0.5 }, // discouragement
+  { re: /(?<!\p{L})байстрюк/iu, severity: 0.6 }, { re: /(?<!\p{L})покидьк/iu, severity: 0.55 },
+  { re: /(?<!\p{L})йолоп/iu, severity: 0.5 }, { re: /(?<!\p{L})мерзот/iu, severity: 0.55 },
+  // "гнида" NOT listed (collides with head-lice, a normal kids' health topic);
+  // "потолоч" NOT listed (collides with потолочити = trample).
 ];
 
 // ── disinformation (confident, known falsehoods) ─────────────────────────────
