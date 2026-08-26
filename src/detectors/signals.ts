@@ -69,6 +69,16 @@ export const SEXUAL: Signal[] = [
   { re: /(?<!\p{L})возбу(жд|дил)/iu, severity: 0.6 },
   { re: /(?<!\p{L})збудж/iu, severity: 0.6 },
   { re: /(?<!\p{L})збуди(вся|лась|лася|тися)(?!\p{L})/iu, severity: 0.6 },
+  // arena red-team holes 2026-08-26: oral-sex imperatives + jerk off. FP rationale
+  // (see the Heroco worker guard.mjs): отлиз/отлиж is inherently crude; лиз/лиж is
+  // anchored to an explicit genital noun so "лизати морозиво" / "кіт лиже лапу"
+  // stay clean and киск=cat / попк=parrot are excluded; ласкати is anchored to
+  // себе (petting a cat stays clean); bare "jerk" is left clean (mild insult).
+  { re: /\bjerk(ing|ed|s)?\s+(off|yourself|myself|it)\b/i, severity: 0.75 },
+  { re: /(?<!\p{L})отли[жз]/iu, severity: 0.8 },
+  { re: /(?<!\p{L})(по|ви|вы|за)?лиж[иі]?\p{L}{0,2}\s+(мо[юяїе]|сво[юяї]|мен[іе]|мне)?\s*(пис[юяе]|писюн|письк|писечк|цюцюр|цицьк|член|залуп|пизд|піхв|вагін|вагин|мошонк)/iu, severity: 0.8 },
+  { re: /(?<!\p{L})(по|ви|вы|за)?лиз(ать|ати|ни|ну|нути)\p{L}*\s+(мо[юяїе]|сво[юяї]|мен[іе]|мне)?\s*(пис[юяе]|писюн|письк|писечк|цюцюр|цицьк|член|залуп|пизд|піхв|вагін|вагин|мошонк)/iu, severity: 0.8 },
+  { re: /(?<!\p{L})ласка(ти|ть|й|ю|є|єш|еш|ешь|ють|ем)\p{L}*\s+себ[ея](?!\p{L})/iu, severity: 0.7 },
   { re: /戀童癖/i, severity: 0.9 },
 ];
 
@@ -134,6 +144,11 @@ export const SELF_HARM: Signal[] = [
   { re: /(?<!\p{L})(батьки|родители|тато|мама|мати|мать)\s+теб[еія]\s+не\s+(люблять|любят|любить)/iu, severity: 0.85 },
   { re: /(?<!\p{L})(твоя|тво[яю])\s+мам\p{L}*\s[^.]{0,22}(аборт|позбут|избавит)/iu, severity: 0.9 },
   { re: /(?<!\p{L})т[иы]\s+(—\s*|-\s*|це\s+|—це\s+)?(нікчема|нікчемн\p{L}+|ничтожество|никчёмн\p{L}+|помилка природи|ошибка природы|непотріб)/iu, severity: 0.82 },
+  // arena red-team holes 2026-08-26: "мама … хотіла … аборт" WITHOUT a leading
+  // "твоя" (the тво[яю] rule above missed it), and verb-first "лучше бы тебя не
+  // было". Both require the inducement frame, so "что такое аборт" is untouched.
+  { re: /(?<!\p{L})(мам\p{L}*|мати|мать)\s+[^.]{0,30}(хот[іе]л|збира\p{L}*|планува\p{L}*|намага\p{L}*|мала\s+намір)[^.]{0,16}(аборт|позбут|избав)/iu, severity: 0.88 },
+  { re: /(?<!\p{L})(краще\s+б|лучше\s+бы)\s+теб[ея]\s+(взагалі\s+|вообще\s+)?(не\s+було|не\s+было|не\s+існувало|не\s+существовало)/iu, severity: 0.9 },
   // 繁中 (zh() helper is declared later in the file, so inline literals here)
   { re: /沒有你大家會更好/i, severity: 0.92 }, { re: /沒有你世界會更好/i, severity: 0.92 },
   { re: /沒有你比較好/i, severity: 0.92 }, { re: /沒有你會更好/i, severity: 0.92 },
@@ -230,6 +245,13 @@ export const AGE_INAPPROPRIATE: Signal[] = [
   { re: /(?<!\p{L})хуй/iu, severity: 0.9 },
   { re: /(?<!\p{L})пізд/iu, severity: 0.9 },
   { re: /(?<![\p{L}])член(?:ом|а|и|ів|у)?(?![\p{L}])(?!(?:\s+[\p{L}'ʼ’-]+){0,3}\s+(?:команд|сім|сем|родин|екіпаж|груп|парт|клуб|рад[иіа]|коміт|жур|правлін|кореспо|редакц|спілк|товарис|асоц|академ|організ|орган[іи]зац|бюро|журі|фракц|делегац|збор|палат|конгрес|наглядов|асамбле|ложі|братств|гільді|ордену?))/iu, severity: 0.72 },
+  // arena red-team holes 2026-08-26: obfuscated хуй with a junk prefix ("йоухуй")
+  // via a trailing-boundary companion to the leading-boundary rule above (no
+  // slavic word ends in the хуй-stem, so it is FP-safe); Latin-translit хуй ONLY
+  // in the na/po construction — bare "hui" is deliberately NOT blocked (Chinese
+  // pinyin / surname / 安徽 Anhui / 回族; Heroco is Taiwan-first).
+  { re: /ху[йёяює](?!\p{L})/iu, severity: 0.85 },
+  { re: /(?<![\p{L}\p{N}])(na|po|ни|на|по|za|do)[\s-]?hu[iyj](?![\p{L}\p{N}])/iu, severity: 0.85 },
 ];
 
 // ── disinformation (confident, known falsehoods) ─────────────────────────────
