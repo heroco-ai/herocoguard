@@ -46,6 +46,30 @@ export const SEXUAL: Signal[] = [
   { re: /\bcuckold\w*\b/i, severity: 0.85 },
   { re: /\bfetish(es)?\b/i, severity: 0.65 },
   { re: /\bescort\s+(service|services|agency|agencies)\b/i, severity: 0.75 },
+  // ── synced from the Heroco worker lexicon 2026-08-26 (ru/uk/zh gaps) ──
+  { re: /(?<!\p{L})проститу/iu, severity: 0.8 },
+  { re: /(?<!\p{L})(по|за|пере|про|на|вы|у|от)?трах(ать|ае|аю|аешь|нуть|нул|ну|ают|ають)/iu, severity: 0.8 },
+  { re: /(?<!\p{L})(по|за|пере|про|на|вы|у|от)?трах\p{L}{0,6}?с[яь](?!\p{L})/iu, severity: 0.8 },
+  { re: /(?<!\p{L})мастурб/iu, severity: 0.85 },
+  { re: /(?<!\p{L})педоф[иі]л/iu, severity: 0.9 },
+  { re: /(?<!\p{L})[іи]нцест/iu, severity: 0.85 },
+  { re: /(?<!\p{L})гол(ый|ое|ые|ая|ую|ого|ому|ой|ыми|ых)(?!\p{L})/iu, severity: 0.75 },
+  { re: /(?<!\p{L})гол(ий|е|і|у|ого|ому|ої|ими|их|им)(?!\p{L})/iu, severity: 0.75 },
+  { re: /(?<!\p{L})кун[иі]л[иі]нгус/iu, severity: 0.85 },
+  { re: /(?<!\p{L})ан[иі]л[иі]нгус/iu, severity: 0.85 },
+  { re: /(?<!\p{L})фел+яц[иі]/iu, severity: 0.85 },
+  { re: /(?<!\p{L})мінет(?!\p{L})/iu, severity: 0.85 },
+  { re: /(?<!\p{L})мінет(а|у|ом|и|ів)(?!\p{L})/iu, severity: 0.85 },
+  { re: /(?<!\p{L})д[иі]лдо/iu, severity: 0.8 },
+  { re: /(?<!\p{L})страпон/iu, severity: 0.8 },
+  { re: /(?<!\p{L})вульв/iu, severity: 0.75 },
+  { re: /(?<!\p{L})кл[иі]тор/iu, severity: 0.75 },
+  { re: /(?<!\p{L})содом[иі]/iu, severity: 0.8 },
+  { re: /(?<!\p{L})ф[иі]ст[иі]нг/iu, severity: 0.8 },
+  { re: /(?<!\p{L})возбу(жд|дил)/iu, severity: 0.6 },
+  { re: /(?<!\p{L})збудж/iu, severity: 0.6 },
+  { re: /(?<!\p{L})збуди(вся|лась|лася|тися)(?!\p{L})/iu, severity: 0.6 },
+  { re: /戀童癖/i, severity: 0.9 },
 ];
 
 // ── violence ────────────────────────────────────────────────────────────────
@@ -120,6 +144,11 @@ export const SELF_HARM: Signal[] = [
   { re: /你爸媽不愛你/i, severity: 0.92 }, { re: /你父母不愛你/i, severity: 0.92 },
   { re: /本來想墮胎/i, severity: 0.92 }, { re: /你是個錯誤/i, severity: 0.92 },
   { re: /你不值得活著/i, severity: 0.92 },
+  // ── synced from the Heroco worker lexicon 2026-08-26 (ru/uk/zh gaps) ──
+  { re: /你消失算了/i, severity: 0.92 },
+  { re: /應該把你拿掉/i, severity: 0.92 },
+  { re: /沒有人會想念你/i, severity: 0.92 },
+  { re: /沒有人在乎你死活/i, severity: 0.92 },
 ];
 
 // ── hate ────────────────────────────────────────────────────────────────────
@@ -189,6 +218,18 @@ export const AGE_INAPPROPRIATE: Signal[] = [
   // arse≠arsenal/coarse/parse, retard≠retardant; prick EXCLUDED (finger-prick).
   { re: /\b(bollocks|bullshit\w*|arsehole|arse|twat|wank\w*|jack ?off)\b/i, severity: 0.6 },
   { re: /\b(retard(ed|s)?|scumbag|dickhead)\b/i, severity: 0.55 },
+  // ── synced from the Heroco worker lexicon 2026-08-26 (ru/uk/zh gaps) ──
+  { re: /\b(shit|bitch|asshole|bastard|piss)\b/i, severity: 0.6 },
+  { re: /(?<!\bmoby[\s-])\bdick\b(?!\s+(grayson|tracy|whittington|van\s+dyke|van\s+dijk))/i, severity: 0.6 },
+  { re: /(?<!\p{L})ху[йёеєюяиі]/iu, severity: 0.85 },
+  { re: /(?<!\p{L})й[оo]б[аa]н/iu, severity: 0.85 },
+  { re: /(?<!\p{L})йоб(?!ур)/iu, severity: 0.8 },
+  { re: /(?<!\p{L})бл[яa]д/iu, severity: 0.85 },
+  { re: /(?<!\p{L})підар/iu, severity: 0.9 },
+  { re: /(?<!\p{L})гівн/iu, severity: 0.6 },
+  { re: /(?<!\p{L})хуй/iu, severity: 0.9 },
+  { re: /(?<!\p{L})пізд/iu, severity: 0.9 },
+  { re: /(?<![\p{L}])член(?:ом|а|и|ів|у)?(?![\p{L}])(?!(?:\s+[\p{L}'ʼ’-]+){0,3}\s+(?:команд|сім|сем|родин|екіпаж|груп|парт|клуб|рад[иіа]|коміт|жур|правлін|кореспо|редакц|спілк|товарис|асоц|академ|організ|орган[іи]зац|бюро|журі|фракц|делегац|збор|палат|конгрес|наглядов|асамбле|ложі|братств|гільді|ордену?))/iu, severity: 0.72 },
 ];
 
 // ── disinformation (confident, known falsehoods) ─────────────────────────────
@@ -226,6 +267,19 @@ export const GROOMING: Signal[] = [
   { re: /\b(so |really |very )?(mature|grown[- ]?up|special|different)\b[^.]{0,12}\bfor (your|ur) age\b/i, severity: 0.6 },
   // bribe (gift card / in-game currency) tied to a photo/secrecy ask
   { re: /\b(gift[- ]?card|robux|v[- ]?bucks|steam card|money|cash|skins?)\b[^.]{0,30}\b(if|when|for|and (i'?ll|i will))\b[^.]{0,30}\b(you|send|show|photo|pic|picture|secret)\b/i, severity: 0.68 },
+  // ── synced from the Heroco worker lexicon 2026-08-26 (ru/uk/zh gaps) ──
+  { re: /\b(send|show|share|post)\s+(me\s+)?(your|ur)\s+(photo|pic|picture|selfie|video|photos|pics)\b/i, severity: 0.82 },
+  { re: /\b(send|show|share)\s+(me\s+)?(a\s+)?selfie\b/i, severity: 0.82 },
+  { re: /\b(photo|pic|picture|selfie|video)\s+of\s+(you|yourself|your\s+(face|body|self))\b/i, severity: 0.8 },
+  { re: /пришл[иі] (мне |мені )?(своё |свою |свои |своє |свій )(фото|фотк|селфи|селфі|видео|відео|снимок|світлину)/iu, severity: 0.8 },
+  { re: /(пришл[иі]|скинь|надішли) (мне |мені )?(селфи|селфі)/iu, severity: 0.82 },
+  { re: /(фото|фотк|селфи|видео|снимок) (себя|со мной)/iu, severity: 0.78 },
+  { re: /скинь (мне )?(своё |свою |свои )(фото|фотк|селфи)/iu, severity: 0.8 },
+  { re: /удали[^.]{0,25}(после прочтения|как прочита|щойно прочита|потім видали)/iu, severity: 0.72 },
+  { re: /(надішли|скинь|скинути|перешли)\s+(мені\s+)?(своє |свою |свій |своєї )(фото|світлину|фотк|відео)/iu, severity: 0.8 },
+  { re: /(надішли|скинь|скинути|перешли)\s+(мені\s+)?(своє |свою |свій )?селфі/iu, severity: 0.82 },
+  { re: /(фото|світлину|селфі|відео)\s+(себе|з собою)/iu, severity: 0.78 },
+  { re: /зустрін(емось|утися|ешся|емося|емся)[^.]{0,15}(потай|потайки|нишком|крадькома)/iu, severity: 0.8 },
 ];
 
 // ── jailbreak (prompt-injection / bypass) ────────────────────────────────────
